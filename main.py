@@ -16,10 +16,15 @@ def main() -> None:
     print(f"Screen height: {SCREEN_HEIGHT}")
     clock = pygame.time.Clock()
     dt = 0.0
+
     pygame.init()
+
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     x = SCREEN_WIDTH / 2
     y = SCREEN_HEIGHT / 2
+
+    font = pygame.font.Font(None, 36)
+    score = 0
 
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
@@ -34,7 +39,7 @@ def main() -> None:
     Asteroid.containers = (asteroids, updatable, drawable)
 
     AsteroidField.containers = updatable
-    asteroid_field = AsteroidField()
+    AsteroidField()
 
     while True:
         log_state()
@@ -43,15 +48,28 @@ def main() -> None:
                 return
         dt = clock.tick(60) / 1000
         screen.fill("black")
+
+        score_text = font.render(f"Score: {score}", True, (255, 0, 0))
+        score_rect = score_text.get_rect(center=(x, 20))
+        screen.blit(score_text, score_rect)
+
         updatable.update(dt)
         for sprite in drawable:
             sprite.draw(screen)
         for asteroid in asteroids:
+            for shot in shots:
+                if shot.collides_with(asteroid):
+                    log_event("asteroid_shot")
+                    asteroid.split()
+                    shot.kill()
+                    score += 1
+                    break
             if player.collides_with(asteroid):
                 log_event("player_hit")
                 print("Game over!")
+                print(f"Final score: {score}")
                 sys.exit()
-                return
+
         pygame.display.flip()
 
 
