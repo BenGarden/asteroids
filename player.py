@@ -18,7 +18,7 @@ class Player(CircleShape):
         c = self.position - forward * self.radius + right
         return [a, b, c]
 
-    def draw(self, screen: object) -> None:
+    def draw(self, screen: "Screen") -> None:
         pygame.draw.polygon(screen, "white", self.triangle())
 
     def rotate(self, dt: float) -> None:
